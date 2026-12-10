@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>itslearning-Test</title>
+<meta name="claude:search" content="Kleine Testseite, die prüft, ob interaktive Inhalte auf einer Lernplattform laufen. Ein Button lässt eine Zelle sich teilen, ein Häkchen färbt sie rot, ein Schieberegler ändert eine Zahl. Unten erscheint eine Ergebniszeile mit Gerät, Einbettung und Bildschirmbreite.">
+
+<style>
+  :root { --g:#2e7d32; --r:#c62828; --bg:#f4f7f4; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:#1b1b1b; }
+  main { max-width:520px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.3rem; margin:4px 0 12px; }
+  .card { background:#fff; border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+  .ok { color:var(--g); font-weight:700; }
+  .bad { color:var(--r); font-weight:700; }
+  .stage { height:140px; position:relative; display:flex; align-items:center; justify-content:center; }
+  .cell { width:90px; height:90px; border-radius:50%; background:#a5d6a7; border:3px solid var(--g);
+          position:absolute; transition:transform 1s ease, background .3s, border-color .3s; }
+  .split .a { transform:translateX(-55px) scale(.8); }
+  .split .b { transform:translateX(55px) scale(.8); }
+  .error .cell { background:#ef9a9a; border-color:var(--r); }
+  button { font-size:1rem; padding:12px 16px; border:0; border-radius:10px; background:var(--g); color:#fff; width:100%; margin-top:8px; }
+  label { display:flex; align-items:center; gap:10px; margin-top:10px; font-size:1rem; }
+  input[type=checkbox] { width:24px; height:24px; }
+  input[type=range] { width:100%; }
+  .code { font-family:ui-monospace,monospace; background:#e8f5e9; padding:10px; border-radius:8px; word-break:break-word; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Test: Läuft das hier?</h1>
+
+  <div class="card">
+    <div id="js" class="bad">✗ JavaScript läuft NICHT</div>
+    <noscript><p class="bad">JavaScript ist blockiert – dieser Weg ist ungeeignet.</p></noscript>
+  </div>
+
+  <div class="card">
+    <strong>1. Animation</strong>
+    <div class="stage" id="stage">
+      <div class="cell a"></div>
+      <div class="cell b"></div>
+    </div>
+    <button id="btn">Zelle teilen</button>
+    <label><input type="checkbox" id="err"> Fehler einschalten (Farbe wird rot)</label>
+  </div>
+
+  <div class="card">
+    <strong>2. Schieberegler</strong>
+    <input type="range" id="rng" min="1" max="8" value="4">
+    <div>Chromosomenzahl: <span id="rv">4</span></div>
+  </div>
+
+  <div class="card">
+    <strong>3. Ergebnis für Herrn Matzig</strong>
+    <p style="margin:6px 0">Diese Zeile bitte abschreiben oder screenshotten:</p>
+    <div class="code" id="info">–</div>
+  </div>
+</main>
+
+<script>
+  var js = document.getElementById('js');
+  js.textContent = '✓ JavaScript läuft';
+  js.className = 'ok';
+
+  var stage = document.getElementById('stage');
+  var btn = document.getElementById('btn');
+  var clicks = 0;
+  btn.addEventListener('click', function () {
+    clicks++;
+    stage.classList.toggle('split');
+    btn.textContent = stage.classList.contains('split') ? 'Zurücksetzen' : 'Zelle teilen';
+    update();
+  });
+  document.getElementById('err').addEventListener('change', function (e) {
+    stage.classList.toggle('error', e.target.checked);
+    update();
+  });
+  var rng = document.getElementById('rng');
+  rng.addEventListener('input', function () {
+    document.getElementById('rv').textContent = rng.value;
+    update();
+  });
+
+  function embedded() {
+    try { return window.self !== window.top; } catch (e) { return true; }
+  }
+  function update() {
+    var ua = navigator.userAgent;
+    var dev = /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : 'PC';
+    var app = /itslearning/i.test(ua) ? 'App' : 'Browser';
+    document.getElementById('info').textContent =
+      'JS ok · eingebettet: ' + (embedded() ? 'ja' : 'nein') +
+      ' · ' + dev + '/' + app +
+      ' · Breite ' + window.innerWidth + 'px' +
+      ' · Klicks ' + clicks;
+  }
+  window.addEventListener('resize', update);
+  update();
+</script>
+</body>
+</html>
